@@ -20,12 +20,14 @@ func main() {
 	apiCfg := apiConfig{}
 
 
-	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir("./assets")))
-	mux.Handle("/app/", apiCfg.middlewareMetricsInc(fileServerHandler))
+	assetsHandler := http.StripPrefix("/app", http.FileServer(http.Dir("./")))
+	mux.Handle("/app/", apiCfg.middlewareMetricsInc(assetsHandler))
+	// appHandler := http.StripPrefix("/app/assets", http.FileServer(http.Dir("./assets/")))
+	// mux.Handle("/app/assets/", apiCfg.middlewareMetricsInc(appHandler))
 
-	mux.HandleFunc("/healthz", handlerReady)
-	mux.HandleFunc("/metrics", apiCfg.handlerMetrics)
-	mux.HandleFunc("/reset", apiCfg.handlerReset)
+	mux.HandleFunc("GET /api/healthz", handlerReady)
+	mux.HandleFunc("GET /admin/metrics", apiCfg.handlerMetrics)
+	mux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
 
 
 	err := server.ListenAndServe()

@@ -9,39 +9,46 @@ import (
 	"sync/atomic"
 
 	"github.com/emrebaba-ui/chirpy.git/internal/database"
+	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 )
 
 type apiConfig struct {
 	fileserverHits	atomic.Int32
 	dbQueries		*database.Queries
+	platform		string
 }
 
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("error loading getenv")
+	}
 	dbURL := os.Getenv("DB_URL")
+	log.Println(dbURL)
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
-		log.Fatalf("error connecting database: %w", err)
+		log.Fatalf("error connecting database: %s", err)
 	}
-	dbQueries := database.New(db)
+	apiCfg := apiConfig{
+		dbQueries: database.New(db),
+		platform: os.Getenv("PLATFORM"),
+	}
 
 	mux := http.NewServeMux()
 	server := http.Server{
-		Addr:		":8080",
-		Handler:	mux,
+		Addr:    ":8080",
+		Handler: mux,
 	}
-	apiCfg := apiConfig{dbQueries: dbQueries}
-
 
 	assetsHandler := http.StripPrefix("/app", http.FileServer(http.Dir("./")))
 	mux.Handle("/app/", apiCfg.middlewareMetricsInc(assetsHandler))
-	// appHandler := http.StripPrefix("/app/assets", http.FileServer(http.Dir("./assets/")))
-	// mux.Handle("/app/assets/", apiCfg.middlewareMetricsInc(appHandler))
 
 	mux.HandleFunc("GET /api/healthz", handlerReady)
 	mux.HandleFunc("GET /admin/metrics", apiCfg.handlerMetrics)
 	mux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
 	mux.HandleFunc("POST /api/validate_chirp", handlerValidate)
+	mux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
 
 	err = server.ListenAndServe()
 	if err != nil {

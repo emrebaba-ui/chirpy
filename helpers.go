@@ -19,7 +19,7 @@ func respondWithError(w http.ResponseWriter, code int, msg string) {
 		w.WriteHeader(501)
 		return
 	}
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	w.Write(res)
@@ -39,18 +39,17 @@ func respondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
 }
 
 func cleanProfanity(body string) string {
-    profane := map[string]struct{}{
-        "kerfuffle": {},
-        "sharbert":  {},
-        "fornax":    {},
-    }
+	profane := map[string]struct{}{
+		"kerfuffle": {},
+		"sharbert":  {},
+		"fornax":    {},
+	}
 
-    words := strings.Split(body, " ")
-    for i, word := range words {
-        if _, ok := profane[strings.ToLower(word)]; ok {
-            words[i] = "****"
-        }
-    }
-    return strings.Join(words, " ")
+	words := strings.Split(body, " ")
+	for i, word := range words {
+		if _, ok := profane[strings.ToLower(word)]; ok {
+			words[i] = "****"
+		}
+	}
+	return strings.Join(words, " ")
 }
-

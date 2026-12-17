@@ -31,6 +31,5 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 
 	payload := res{Body: cleanProfanity(request.Body)}
 	respondWithJSON(w, 200, payload)
-	
-}
 
+}

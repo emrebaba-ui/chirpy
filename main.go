@@ -25,7 +25,7 @@ func main() {
 		log.Println("error loading getenv")
 	}
 	dbURL := os.Getenv("DB_URL")
-	log.Println(dbURL)
+
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatalf("error connecting database: %s", err)

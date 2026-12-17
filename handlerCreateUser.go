@@ -10,13 +10,6 @@ import (
 )
 
 func (c apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
-	type User struct {
-		ID        uuid.UUID `json:"id"`
-		CreatedAt time.Time `json:"created_at"`
-		UpdatedAt time.Time `json:"updated_at"`
-		Email     string    `json:"email"`
-	}
-
 	type reqPar struct {
 		Email string `json:"email"`
 	}
@@ -42,6 +35,12 @@ func (c apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	type User struct {
+		ID        uuid.UUID `json:"id"`
+		CreatedAt time.Time `json:"created_at"`
+		UpdatedAt time.Time `json:"updated_at"`
+		Email     string    `json:"email"`
+	}
 	userAlt := User{
 		ID:        user.ID,
 		CreatedAt: user.CreatedAt,

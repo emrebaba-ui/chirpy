@@ -24,12 +24,13 @@ func main() {
 	if err != nil {
 		log.Println("error loading getenv")
 	}
-	dbURL := os.Getenv("DB_URL")
 
+	dbURL := os.Getenv("DB_URL")
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatalf("error connecting database: %s", err)
 	}
+	
 	apiCfg := apiConfig{
 		dbQueries: database.New(db),
 		platform: os.Getenv("PLATFORM"),
@@ -47,8 +48,9 @@ func main() {
 	mux.HandleFunc("GET /api/healthz", handlerReady)
 	mux.HandleFunc("GET /admin/metrics", apiCfg.handlerMetrics)
 	mux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
-	mux.HandleFunc("POST /api/validate_chirp", handlerValidate)
 	mux.HandleFunc("POST /api/users", apiCfg.handlerCreateUser)
+	mux.HandleFunc("POST /api/chirps", apiCfg.handlerCreateChirp)
+	mux.HandleFunc("GET /api/chirps", apiCfg.handlerGetChirps)
 
 	err = server.ListenAndServe()
 	if err != nil {

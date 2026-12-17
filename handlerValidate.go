@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"strings"
 )
 
 func handlerValidate(w http.ResponseWriter, r *http.Request) {
@@ -30,18 +29,7 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	profaneWords := []string{"kerfuffle", "sharbert", "fornax"}
-	tmp := strings.Split(request.Body, " ")
-	for i, wordTmp := range tmp {
-		for _, wordPro := range profaneWords {
-			if strings.ToLower(wordTmp) == wordPro {
-				tmp[i] = "****"
-				break
-			}
-		}
-	}
-
-	payload := res{Body: strings.Join(tmp, " ")}
+	payload := res{Body: cleanProfanity(request.Body)}
 	respondWithJSON(w, 200, payload)
 	
 }

@@ -4,9 +4,8 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 )
-
-
 
 func respondWithError(w http.ResponseWriter, code int, msg string) {
 	type resErr struct {
@@ -38,3 +37,20 @@ func respondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
 	w.WriteHeader(code)
 	w.Write(res)
 }
+
+func cleanProfanity(body string) string {
+    profane := map[string]struct{}{
+        "kerfuffle": {},
+        "sharbert":  {},
+        "fornax":    {},
+    }
+
+    words := strings.Split(body, " ")
+    for i, word := range words {
+        if _, ok := profane[strings.ToLower(word)]; ok {
+            words[i] = "****"
+        }
+    }
+    return strings.Join(words, " ")
+}
+

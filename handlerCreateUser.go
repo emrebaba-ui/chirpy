@@ -1,17 +1,20 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"time"
 
+	"github.com/emrebaba-ui/chirpy.git/internal/auth"
 	"github.com/emrebaba-ui/chirpy.git/internal/database"
 	"github.com/google/uuid"
 )
 
 func (c *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type reqPar struct {
-		Email string `json:"email"`
+		Email		string `json:"email"`
+		Password	string `json:"password"`
 	}
 
 	ctx := r.Context()
@@ -23,11 +26,23 @@ func (c *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, 400, "error decoding response")
 		return
 	}
+
+	hash, err := auth.HashPassword(request.Password)
+	success := true
+	if err != nil {
+		success = false
+	}
+	hashAlt := sql.NullString{
+		String: hash,
+		Valid: success,
+	}
+
 	param := database.CreateUserParams{}
 	param.ID = uuid.New()
 	param.CreatedAt = time.Now()
 	param.UpdatedAt = param.CreatedAt
 	param.Email = request.Email
+	param.HashedPassword = hashAlt
 
 	user, err := c.dbQueries.CreateUser(ctx, param)
 	if err != nil {

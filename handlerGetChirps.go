@@ -9,7 +9,7 @@ import (
 
 
 
-func (c apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
+func (c *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	chirps, err := c.dbQueries.GetChirps(ctx)
 	if err != nil {

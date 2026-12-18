@@ -11,7 +11,7 @@ import (
 
 
 
-func (c apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request) {
+func (c *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request) {
 	type param struct {
 		Body	string `json:"body"`
 		User_id	uuid.UUID `json:"user_id"`

@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func (c apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
+func (c *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type reqPar struct {
 		Email string `json:"email"`
 	}

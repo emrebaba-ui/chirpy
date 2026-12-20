@@ -8,7 +8,7 @@ import (
 func GetBearerToken(headers http.Header) (string, error) {
 	value := headers.Get("Authorization")
 	if value == "" {
-		return "", fmt.Errorf("no values associated with the key")
+		return "", fmt.Errorf("no authorization value")
 	}
 	tokenString := value[7:]
 	return tokenString, nil

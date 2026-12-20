@@ -13,8 +13,8 @@ import (
 
 func (c *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type reqPar struct {
-		Email		string `json:"email"`
-		Password	string `json:"password"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	ctx := r.Context()
@@ -34,7 +34,7 @@ func (c *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 	hashAlt := sql.NullString{
 		String: hash,
-		Valid: success,
+		Valid:  success,
 	}
 
 	param := database.CreateUserParams{}

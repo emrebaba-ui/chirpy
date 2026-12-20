@@ -31,7 +31,7 @@ func (cfg *apiConfig) handlerReset(w http.ResponseWriter, r *http.Request) {
 	err := cfg.dbQueries.ResetUsers(ctx)
 	if err != nil {
 		respondWithError(w, 500, "error resetting user db")
-		return	
+		return
 	}
 	respondWithJSON(w, 200, "reset of server hits and users is successful")
 }

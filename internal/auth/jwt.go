@@ -3,20 +3,20 @@ package auth
 import (
 	"log"
 	"time"
-	"uuid"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 )
 
 func MakeJWT(userID uuid.UUID, tokenSecret string, expiresIn time.Duration) (string, error) {
 	t := time.Now().UTC()
 	token := jwt.NewWithClaims(
-		jwt.SigningMethodHS256, 
+		jwt.SigningMethodHS256,
 		jwt.RegisteredClaims{
-			Issuer: "chirpy-access",
-			IssuedAt: jwt.NewNumericDate(t),
+			Issuer:    "chirpy-access",
+			IssuedAt:  jwt.NewNumericDate(t),
 			ExpiresAt: jwt.NewNumericDate(t.Add(expiresIn)),
-			Subject: userID.String(),
+			Subject:   userID.String(),
 		},
 	)
 

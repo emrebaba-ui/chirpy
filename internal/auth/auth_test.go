@@ -1,14 +1,13 @@
 package auth_test
 
 import (
+	"net/http"
 	"testing"
 	"time"
-	"uuid"
 
 	"github.com/emrebaba-ui/chirpy.git/internal/auth"
+	"github.com/google/uuid"
 )
-
-
 
 func TestSuccessJWT(t *testing.T) {
 	userID := uuid.New()
@@ -57,5 +56,34 @@ func TestExpiredToken(t *testing.T) {
 	_, err = auth.ValidateJWT(tokenString, tokenSecret)
 	if err == nil {
 		t.Errorf("no error for an expired token")
+	}
+}
+
+func TestGetBearerToken(t *testing.T) {
+	tokenString := "TOKEN_STRING"
+	header := http.Header{}
+	header.Add("Authorization", "Bearer "+tokenString)
+
+	tokenGot, err := auth.GetBearerToken(header)
+	if err != nil {
+		t.Fatalf("error getting token: %v", err)
+	}
+
+	if tokenGot != "TOKEN_STRING" {
+		t.Errorf("expected: %s, got: %s", tokenString, tokenGot)
+	}
+}
+
+func TestGetNoBearerToken(t *testing.T) {
+	header := http.Header{}
+	header.Add("random key", "random value")
+
+	tokenGot, err := auth.GetBearerToken(header)
+	if err == nil {
+		t.Fatalf("false positive, token got: %s", tokenGot)
+	}
+
+	if tokenGot != "" {
+		t.Errorf("expected: \"\", got: %v", tokenGot)
 	}
 }

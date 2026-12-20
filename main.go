@@ -14,9 +14,10 @@ import (
 )
 
 type apiConfig struct {
-	fileserverHits	atomic.Int32
-	dbQueries		*database.Queries
-	platform		string
+	fileserverHits atomic.Int32
+	dbQueries      *database.Queries
+	platform       string
+	tokenSecret    string
 }
 
 func main() {
@@ -30,10 +31,13 @@ func main() {
 	if err != nil {
 		log.Fatalf("error connecting database: %s", err)
 	}
-	
+
+	tokenSecret := os.Getenv("TOKEN_SECRET")
+
 	apiCfg := apiConfig{
-		dbQueries: database.New(db),
-		platform: os.Getenv("PLATFORM"),
+		dbQueries:   database.New(db),
+		platform:    os.Getenv("PLATFORM"),
+		tokenSecret: tokenSecret,
 	}
 
 	mux := http.NewServeMux()

@@ -13,7 +13,8 @@ import (
 func (c *apiConfig) handlerLoginUser(w http.ResponseWriter, r *http.Request) {
 	type param struct {
 		Password string `json:"password"`
-		Email string `json:"email"`
+		Email    string `json:"email"`
+		Expire   int    `json:"expires_in_seconds"`
 	}
 
 	parameters := param{}
@@ -22,6 +23,10 @@ func (c *apiConfig) handlerLoginUser(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		respondWithError(w, 500, "error decoding login parameters")
 		return
+	}
+
+	if parameters.Expire == 0 || parameters.Expire > 3600 {
+		parameters.Expire = 3600
 	}
 
 	ctx := r.Context()
@@ -42,10 +47,15 @@ func (c *apiConfig) handlerLoginUser(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	
+
 	if !match {
 		respondWithError(w, 401, "password is invalid, auth is denied")
 		return
+	}
+
+	tokenString, err := auth.MakeJWT(user.ID, c.tokenSecret, time.Second*time.Duration(parameters.Expire))
+	if err != nil {
+		respondWithError(w, 500, "error creating JWT")
 	}
 
 	type User struct {
@@ -53,12 +63,15 @@ func (c *apiConfig) handlerLoginUser(w http.ResponseWriter, r *http.Request) {
 		CreatedAt time.Time `json:"created_at"`
 		UpdatedAt time.Time `json:"updated_at"`
 		Email     string    `json:"email"`
+		Token     string    `json:"token"`
 	}
 	userAlt := User{
-		ID:				user.ID,
-		CreatedAt:		user.CreatedAt,
-		UpdatedAt:		user.UpdatedAt,
-		Email:			user.Email,
+		ID:        user.ID,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
+		Email:     user.Email,
+		Token:     tokenString,
 	}
+
 	respondWithJSON(w, 200, userAlt)
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/emrebaba-ui/chirpy.git/internal/auth"
 	"github.com/google/uuid"
 )
 
@@ -28,6 +29,17 @@ func (c *apiConfig) handlerUpgradeUser(w http.ResponseWriter, r *http.Request) {
 	// event check
 	if parameters.Event != "user.upgraded" {
 		w.WriteHeader(204)
+		return
+	}
+
+	// api check
+	apiKey, err := auth.GetAPIKey(r.Header)
+	if err != nil {
+		respondWithError(w, 401, "api key is needed")
+		return
+	}
+	if apiKey != c.polkaKey {
+		respondWithError(w, 401, "api key does not match")
 		return
 	}
 	

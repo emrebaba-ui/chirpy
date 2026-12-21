@@ -18,12 +18,13 @@ type apiConfig struct {
 	dbQueries      *database.Queries
 	platform       string
 	tokenSecret    string
+	polkaKey	   string
 }
 
 func main() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Println("error loading getenv")
+		log.Println("error loading getenv: ", err)
 	}
 
 	dbURL := os.Getenv("DB_URL")
@@ -33,11 +34,13 @@ func main() {
 	}
 
 	tokenSecret := os.Getenv("TOKEN_SECRET")
+	polkaKey := os.Getenv("POLKA_KEY")
 
 	apiCfg := apiConfig{
 		dbQueries:   database.New(db),
 		platform:    os.Getenv("PLATFORM"),
 		tokenSecret: tokenSecret,
+		polkaKey:    polkaKey,
 	}
 
 	mux := http.NewServeMux()

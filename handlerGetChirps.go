@@ -4,15 +4,32 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/emrebaba-ui/chirpy.git/internal/database"
 	"github.com/google/uuid"
 )
 
 func (c *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	chirps, err := c.dbQueries.GetChirps(ctx)
+	authorID := r.URL.Query().Get("author_id")
+	userID, err := uuid.Parse(authorID)
 	if err != nil {
-		respondWithError(w, 404, "error accessing db")
+		respondWithError(w, 400, "user id is invalid")
 		return
+	}
+
+	chirps := []database.Chirp{}
+	ctx := r.Context()
+	if authorID == "" {
+		chirps, err = c.dbQueries.GetChirps(ctx)
+		if err != nil {
+			respondWithError(w, 404, "error accessing db")
+			return
+		}
+	} else {
+		chirps, err = c.dbQueries.GetChirpsForAuthor(ctx, userID)
+		if err != nil {
+			respondWithError(w, 404, "error accessing db")
+			return
+		}
 	}
 
 	type Chirp struct {

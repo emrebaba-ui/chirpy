@@ -3,13 +3,23 @@ package auth
 import (
 	"fmt"
 	"net/http"
+	"strings"
 )
 
 func GetBearerToken(headers http.Header) (string, error) {
 	value := headers.Get("Authorization")
-	if value == "" {
+	token, ok := strings.CutPrefix(value, "Bearer ")
+	if !ok {
 		return "", fmt.Errorf("no authorization value")
 	}
-	tokenString := value[7:]
-	return tokenString, nil
+	return strings.TrimSpace(token), nil
+}
+
+func GetAPIKey(headers http.Header) (string, error) {
+	value := headers.Get("Authorization")
+	apiKEY, ok := strings.CutPrefix(value, "ApiKey ")
+	if !ok {
+		return "", fmt.Errorf("no authorization value")
+	}
+	return strings.TrimSpace(apiKEY), nil
 }

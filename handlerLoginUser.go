@@ -91,6 +91,7 @@ func (c *apiConfig) handlerLoginUser(w http.ResponseWriter, r *http.Request) {
 		Email        string    `json:"email"`
 		Token        string    `json:"token"`
 		RefreshToken string    `json:"refresh_token"`
+		Red			 bool	   `json:"is_chirpy_red"`
 	}
 	userAlt := User{
 		ID:        user.ID,
@@ -99,6 +100,7 @@ func (c *apiConfig) handlerLoginUser(w http.ResponseWriter, r *http.Request) {
 		Email:     user.Email,
 		Token:     tokenString,
 		RefreshToken: storedRefreshToken.Token,
+		Red:	   user.IsChirpyRed,
 	}
 
 	respondWithJSON(w, 200, userAlt)

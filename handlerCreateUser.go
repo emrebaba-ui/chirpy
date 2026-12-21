@@ -55,12 +55,14 @@ func (c *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 		CreatedAt time.Time `json:"created_at"`
 		UpdatedAt time.Time `json:"updated_at"`
 		Email     string    `json:"email"`
+		Red		  bool		`json:"is_chirpy_red"`
 	}
 	userAlt := User{
 		ID:        user.ID,
 		CreatedAt: user.CreatedAt,
 		UpdatedAt: user.UpdatedAt,
 		Email:     user.Email,
+		Red:	   user.IsChirpyRed,
 	}
 	respondWithJSON(w, http.StatusCreated, userAlt)
 }

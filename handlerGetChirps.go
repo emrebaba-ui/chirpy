@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/emrebaba-ui/chirpy.git/internal/database"
@@ -10,10 +11,14 @@ import (
 
 func (c *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
 	authorID := r.URL.Query().Get("author_id")
-	userID, err := uuid.Parse(authorID)
-	if err != nil {
-		respondWithError(w, 400, "user id is invalid")
-		return
+	sortRequest := r.URL.Query().Get("sort")
+	var userID uuid.UUID; var err error
+	if authorID != "" {
+		userID, err = uuid.Parse(authorID)
+		if err != nil {
+			respondWithError(w, 400, "user id is invalid")
+			return
+		}
 	}
 
 	chirps := []database.Chirp{}
@@ -47,6 +52,9 @@ func (c *apiConfig) handlerGetChirps(w http.ResponseWriter, r *http.Request) {
 		refurbishedSlice[i].UpdatedAt = chirp.UpdatedAt
 		refurbishedSlice[i].Body = chirp.Body
 		refurbishedSlice[i].UserID = chirp.UserID
+	}
+	if sortRequest == "desc" {
+		slices.Reverse(refurbishedSlice)
 	}
 
 	respondWithJSON(w, 200, refurbishedSlice)
